@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>app-a tasks</title>
+</head>
+<body>
+  <h1>app-a tasks</h1>
+  <form id="form">
+    <input id="title" placeholder="New task" required>
+    <button>Add</button>
+  </form>
+  <ul id="list"></ul>
+  <script>
+    const API = "http://localhost:3001";
+    async function load() {
+      const tasks = await (await fetch(API + "/api/tasks")).json();
+      document.getElementById("list").innerHTML =
+        tasks.map(t => `<li>${t.title}</li>`).join("");
+    }
+    document.getElementById("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("title").value;
+      await fetch(API + "/api/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title }),
+      });
+      e.target.reset();
+      load();
+    });
+    load();
+  </script>
+</body>
+</html>
